@@ -1,0 +1,178 @@
+/* Styles for the Communicatie admin pages */
+
+.vtc-comm-table {
+	max-width: 900px;
+}
+
+.vtc-comm-warning {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.vtc-comm-actions {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.vtc-comm-actions .vtc-comm-delete {
+	color: #b32d2e;
+}
+
+.vtc-comm-queue {
+	max-width: 1200px;
+}
+
+.vtc-comm-queue details {
+	margin-top: 4px;
+}
+
+.vtc-comm-data th {
+	text-align: left;
+	vertical-align: top;
+	padding: 2px 8px 2px 0;
+	font-weight: normal;
+}
+
+.vtc-comm-data td {
+	padding: 2px 0;
+}
+
+/* Templates page: form on the left, placeholder help on the right */
+.vtc-comm-template-layout {
+	display: flex;
+	gap: 24px;
+	align-items: flex-start;
+	flex-wrap: wrap;
+}
+
+.vtc-comm-template-main {
+	flex: 1 1 600px;
+	min-width: 0;
+}
+
+.vtc-comm-template-side {
+	flex: 0 1 320px;
+}
+
+.vtc-comm-box {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	padding: 4px 16px;
+}
+
+.vtc-comm-box ul {
+	margin-left: 0;
+}
+
+.vtc-comm-preview {
+	width: 100%;
+	max-width: 700px;
+	height: 600px;
+	border: 1px solid #c3c4c7;
+	background: #f3f4f6;
+}
+
+.vtc-comm-logo-preview {
+	display: inline-block;
+	padding: 12px 20px;
+}
+
+.vtc-comm-logo-preview img {
+	display: block;
+	max-height: 56px;
+	max-width: 240px;
+}
+
+.vtc-comm-run-now {
+	margin: 12px 0 16px;
+}
+
+.vtc-comm-run-now .description {
+	margin-left: 8px;
+}
+
+/* Overzicht page */
+.vtc-comm-overview {
+	max-width: 1400px;
+}
+
+.vtc-comm-problems {
+	max-width: 1400px;
+	margin-bottom: 8px;
+}
+
+.vtc-comm-muted {
+	color: #646970;
+	font-weight: normal;
+}
+
+.vtc-comm-error-text {
+	color: #b32d2e;
+}
+
+.vtc-comm-status {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 10px;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.vtc-comm-status-sent {
+	background: #edfaef;
+	color: #00631c;
+}
+
+.vtc-comm-status-queued {
+	background: #f0f0f1;
+	color: #3c434a;
+}
+
+.vtc-comm-status-retry {
+	background: #fcf9e8;
+	color: #8a6100;
+}
+
+.vtc-comm-status-failed {
+	background: #fcf0f1;
+	color: #b32d2e;
+}
+
+.vtc-comm-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin: 16px 0 12px;
+}
+
+.vtc-comm-details th {
+	width: 120px;
+	padding: 6px 10px 6px 0;
+}
+
+.vtc-comm-details td {
+	padding: 6px 10px;
+}
+
+/* Personen and Groepen: a list of checkboxes that scrolls when it gets long */
+.vtc-comm-checklist {
+	max-height: 320px;
+	overflow-y: auto;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	padding: 8px 12px;
+	max-width: 520px;
+}
+
+.vtc-comm-checklist label {
+	display: block;
+	padding: 3px 0;
+}
+
+.vtc-comm-member-search {
+	margin-bottom: 6px;
+	width: 100%;
+	max-width: 520px;
+}
