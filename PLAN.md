@@ -175,7 +175,14 @@ template and addresses as they are **at that moment** (08:00). Retries and the
 
 ---
 
-## 4. Public function for other plugins
+## 4. Public functions for other plugins
+
+All public functions live in `api.php`; everything else is internal. `VTC_COMM_API_VERSION`
+goes up when a function is added; existing functions keep working the same way.
+Besides `vtc_comm_queue()` (below): `vtc_comm_template_exists()`, `vtc_comm_next_send_time()`,
+`vtc_comm_get_recipients()` (groups and persons, no email addresses),
+`vtc_comm_check_recipient($key)` (who would get it now, or why nobody) and
+`vtc_comm_get_linked_teams()`.
 
 ```php
 /*

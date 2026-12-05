@@ -2,7 +2,7 @@
 
 /*
  * Plugin Name: VTC Communicatie
- * Description: Verstuurt berichten van andere VTC plugins naar teams, op een vast moment per dag.
+ * Description: Verstuurt berichten van andere VTC plugins naar groepen en personen, op een vast moment per dag. De functies voor andere plugins staan in api.php.
  * Version: 0.1.0
  */
 
@@ -25,6 +25,7 @@ require_once(dirname(__FILE__) . '/database.php');
 require_once(dirname(__FILE__) . '/entities.php');
 require_once(dirname(__FILE__) . '/channels.php');
 require_once(dirname(__FILE__) . '/queue.php');
+require_once(dirname(__FILE__) . '/api.php');
 require_once(dirname(__FILE__) . '/templates.php');
 require_once(dirname(__FILE__) . '/worker.php');
 require_once(dirname(__FILE__) . '/cron.php');

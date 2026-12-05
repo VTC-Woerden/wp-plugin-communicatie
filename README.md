@@ -17,10 +17,36 @@ Het volledige ontwerp staat in [PLAN.md](PLAN.md).
 - De tabellen voor personen, groepen, adressen, templates, berichten en verzendingen.
 - Recht `vtc_manage_communication`, alleen voor beheerders.
 
+## Functies voor andere plugins (API)
+
+Alle functies die andere plugins mogen gebruiken staan in [api.php](api.php), met uitleg en voorbeelden. Die blijven in latere versies hetzelfde werken. Alle andere `vtc_comm_` functies zijn intern en kunnen veranderen.
+
+| functie | wat |
+|---|---|
+| `vtc_comm_queue($template_key, $recipients, $data, $source)` | zet een bericht in de wachtrij |
+| `vtc_comm_template_exists($template_key)` | bestaat deze template? |
+| `vtc_comm_next_send_time()` | wanneer een bericht uitgaat, bijvoorbeeld `2026-12-06 08:00:00` |
+| `vtc_comm_get_recipients()` | alle groepen en personen (sleutel, naam, gekoppeld team, aantal mensen), zonder e-mailadressen |
+| `vtc_comm_check_recipient($key)` | wie een bericht nu zou krijgen, en zo niet: waarom niet |
+| `vtc_comm_get_linked_teams()` | welke teams aan een groep gekoppeld zijn (`team_id => groepsnaam`) |
+
+Uitbreiden kan met de filters `vtc_comm_channels` (een kanaal naast e-mail) en `vtc_comm_entity_types` (een nieuw soort ontvanger).
+
+Controleer eerst of de plugin actief is. `VTC_COMM_API_VERSION` gaat omhoog als er een functie bijkomt:
+
+```php
+if (defined('VTC_COMM_API_VERSION') && VTC_COMM_API_VERSION >= 1) {
+	$check = vtc_comm_check_recipient('team:' . $team_id);
+	if (!$check['ok']) {
+		// Waarschuw de beheerder: $check['problem']
+	}
+}
+```
+
 ## Een bericht versturen vanuit een andere plugin
 
 ```php
-if (function_exists('vtc_comm_queue')) {
+if (defined('VTC_COMM_API_VERSION')) {
 	vtc_comm_queue('bardienst', array('team:' . $team_id), array(
 		'inhoud' => $text,   // platte tekst, komt op de plek van {{inhoud}}
 		'datum'  => $date,   // elke extra waarde wordt {{datum}}, {{tijd}}, ...
