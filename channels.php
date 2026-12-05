@@ -161,7 +161,8 @@ function vtc_comm_html_to_text($html) {
 	$html = preg_replace_callback('#<a\s[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>#is', 'vtc_comm_link_to_text', $html);
 
 	// Line breaks for the tags that start a new line or paragraph
-	$html = preg_replace('#<br\s*/?>#i', "\n", $html);
+	// A <br /> is often followed by a real line break (wpautop does that): that one is taken along, else it would become two
+	$html = preg_replace('#<br\s*/?>[ \t]*\r?\n?#i', "\n", $html);
 	$html = preg_replace('#</(p|h[1-6]|tr|div|ul|ol|table)>#i', "\n\n", $html);
 	$html = preg_replace('#<li[^>]*>#i', "\n- ", $html);
 
