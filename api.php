@@ -29,7 +29,8 @@ if (!defined('ABSPATH')) {
  */
 
 // Raised when a function is added to this file (2, 3, ...). Existing functions never change.
-define('VTC_COMM_API_VERSION', 1);
+// Version 2: vtc_comm_preview() and vtc_comm_send_test().
+define('VTC_COMM_API_VERSION', 2);
 
 /*
  * ------------------------------------------------------------
@@ -209,4 +210,84 @@ function vtc_comm_get_linked_teams() {
 	}
 
 	return $teams;
+}
+
+/*
+ * ------------------------------------------------------------
+ * Testing (version 2)
+ * ------------------------------------------------------------
+ *
+ * For a page in another plugin that shows what a message will look like, with a button to
+ * send it to yourself. Nothing is put in the queue and nothing is saved in the Overzicht.
+ */
+
+/*
+ * The email as one person of this recipient would get it, without sending anything.
+ *
+ * Example:
+ *   $email = vtc_comm_preview('weektaken', 'team:14', $data);
+ *   echo $email['body'];
+ *
+ * $template_key = the key of a template, for example 'weektaken'
+ * $recipient    = one entity, for example 'team:14'. Gives {{groep}} and {{team}}.
+ * $data         = the same data you would pass to vtc_comm_queue()
+ *
+ * {{naam}} and {{email}} are those of the logged-in user, so the preview never shows
+ * the details of one real member.
+ *
+ * Returns array('subject' => plain text, 'body' => the complete HTML email),
+ * or a WP_Error when the template does not exist or the input is wrong.
+ */
+function vtc_comm_preview($template_key, $recipient, $data = array()) {
+	$template = vtc_comm_get_template_by_key(sanitize_key($template_key));
+
+	if (!$template) {
+		return new WP_Error('vtc_comm_template', 'De template ' . sanitize_key($template_key) . ' bestaat niet.');
+	}
+
+	$entity = vtc_comm_parse_entity($recipient);
+	if (!$entity) {
+		return new WP_Error('vtc_comm_recipient', 'Onbekende ontvanger: ' . (is_scalar($recipient) ? $recipient : gettype($recipient)));
+	}
+
+	$data = vtc_comm_clean_data($data);
+	if (is_wp_error($data)) {
+		return $data;
+	}
+
+	$resolved = vtc_comm_resolve_entity($entity['type'], $entity['id']);
+	$user = wp_get_current_user();
+
+	return vtc_comm_render($template, $data, array(
+		'naam' => $user->display_name,
+		'email' => $user->user_email,
+		'groep' => $resolved['groep'],
+		'team' => $resolved['team'],
+	));
+}
+
+/*
+ * Sends the email of vtc_comm_preview() right now to one address, with '[Test]' before the subject.
+ * The real recipients get nothing.
+ *
+ * Example:
+ *   $result = vtc_comm_send_test('weektaken', 'team:14', $data, wp_get_current_user()->user_email);
+ *
+ * Returns true, or a WP_Error when the email could not be made or sent.
+ */
+function vtc_comm_send_test($template_key, $recipient, $data, $email_address) {
+	$email = vtc_comm_preview($template_key, $recipient, $data);
+
+	if (is_wp_error($email)) {
+		return $email;
+	}
+
+	$email_address = sanitize_email($email_address);
+	if (!is_email($email_address)) {
+		return new WP_Error('vtc_comm_address', 'Geen geldig e-mailadres om de test naar te sturen.');
+	}
+
+	$result = vtc_comm_send('email', $email_address, '', '[Test] ' . $email['subject'], $email['body']);
+
+	return is_wp_error($result) ? $result : true;
 }

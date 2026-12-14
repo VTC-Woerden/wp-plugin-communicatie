@@ -29,6 +29,8 @@ Alle functies die andere plugins mogen gebruiken staan in [api.php](api.php), me
 | `vtc_comm_get_recipients()` | alle groepen en personen (sleutel, naam, gekoppeld team, aantal mensen), zonder e-mailadressen |
 | `vtc_comm_check_recipient($key)` | wie een bericht nu zou krijgen, en zo niet: waarom niet |
 | `vtc_comm_get_linked_teams()` | welke teams aan een groep gekoppeld zijn (`team_id => groepsnaam`) |
+| `vtc_comm_preview($template, $ontvanger, $data)` | de e-mail zoals die eruit gaat zien (onderwerp en HTML), zonder iets te versturen (versie 2) |
+| `vtc_comm_send_test($template, $ontvanger, $data, $adres)` | die e-mail nu meteen naar één adres sturen, met `[Test]` ervoor; de echte ontvangers krijgen niets (versie 2) |
 
 Uitbreiden kan met de filters `vtc_comm_channels` (een kanaal naast e-mail) en `vtc_comm_entity_types` (een nieuw soort ontvanger).
 
