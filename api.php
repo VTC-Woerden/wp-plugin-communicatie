@@ -103,7 +103,7 @@ function vtc_comm_template_exists($template_key) {
  */
 function vtc_comm_next_send_time($now = null) {
 	if (!$now) {
-		$now = new DateTime('now', wp_timezone());
+		$now = vtc_comm_now();
 	}
 
 	list($hour, $minute) = explode(':', VTC_COMM_SEND_TIME);

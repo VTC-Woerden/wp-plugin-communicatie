@@ -64,7 +64,7 @@ function vtc_comm_save_person($name, $id = 0) {
 	if ($id > 0) {
 		$result = $wpdb->update($table, array('name' => $name), array('id' => $id));
 	} else {
-		$result = $wpdb->insert($table, array('name' => $name, 'created_at' => current_time('mysql')));
+		$result = $wpdb->insert($table, array('name' => $name, 'created_at' => vtc_comm_now_mysql()));
 		$id = $wpdb->insert_id;
 	}
 
@@ -128,7 +128,7 @@ function vtc_comm_set_person_address($person_id, $channel, $address) {
 		'channel' => $channel,
 		'address' => $address,
 		'name' => '',
-		'created_at' => current_time('mysql'),
+		'created_at' => vtc_comm_now_mysql(),
 	));
 }
 
@@ -194,7 +194,7 @@ function vtc_comm_save_group($data, $id = 0) {
 	if ($id > 0) {
 		$result = $wpdb->update($table, $row, array('id' => $id));
 	} else {
-		$row['created_at'] = current_time('mysql');
+		$row['created_at'] = vtc_comm_now_mysql();
 		$result = $wpdb->insert($table, $row);
 		$id = $wpdb->insert_id;
 	}
@@ -346,7 +346,7 @@ function vtc_comm_insert_message($data) {
 		'source' => $data['source'],
 		'status' => 'queued',
 		'send_after' => $data['send_after'],
-		'created_at' => current_time('mysql'),
+		'created_at' => vtc_comm_now_mysql(),
 	));
 
 	return $result ? $wpdb->insert_id : 0;
@@ -453,7 +453,7 @@ function vtc_comm_save_template($data, $id = 0) {
 		'name' => $data['name'],
 		'subject' => $data['subject'],
 		'body' => $data['body'],
-		'updated_at' => current_time('mysql'),
+		'updated_at' => vtc_comm_now_mysql(),
 	);
 
 	if ($id > 0) {
@@ -517,7 +517,7 @@ function vtc_comm_get_due_messages($force = false) {
 	} else {
 		$rows = $wpdb->get_results($wpdb->prepare(
 			"SELECT * FROM $table WHERE status = 'queued' AND send_after <= %s ORDER BY send_after, id",
-			current_time('mysql')
+			vtc_comm_now_mysql()
 		));
 	}
 
@@ -545,7 +545,7 @@ function vtc_comm_insert_delivery($data) {
 
 	$data['status'] = 'queued';
 	$data['attempts'] = 0;
-	$data['created_at'] = current_time('mysql');
+	$data['created_at'] = vtc_comm_now_mysql();
 
 	if (!$wpdb->insert(vtc_comm_table('deliveries'), $data)) {
 		return 0;
@@ -592,7 +592,7 @@ function vtc_comm_get_due_deliveries($limit, $force = false) {
 		"SELECT * FROM $table
 		WHERE status = 'queued' OR (status = 'retry' AND next_attempt_at <= %s)
 		ORDER BY id LIMIT %d",
-		current_time('mysql'),
+		vtc_comm_now_mysql(),
 		$limit
 	));
 }
@@ -613,7 +613,7 @@ function vtc_comm_delete_old($days) {
 	$messages = vtc_comm_table('messages');
 	$deliveries = vtc_comm_table('deliveries');
 
-	$before = wp_date('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS);
+	$before = vtc_comm_now_mysql(-$days * DAY_IN_SECONDS);
 
 	$wpdb->query($wpdb->prepare("DELETE FROM $deliveries WHERE created_at < %s", $before));
 	$wpdb->query($wpdb->prepare("DELETE FROM $messages WHERE created_at < %s AND status != 'queued'", $before));
@@ -713,7 +713,7 @@ function vtc_comm_count_recent_failed() {
 
 	return intval($wpdb->get_var($wpdb->prepare(
 		"SELECT COUNT(*) FROM $table WHERE status = 'failed' AND created_at >= %s",
-		wp_date('Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS)
+		vtc_comm_now_mysql(-7 * DAY_IN_SECONDS)
 	)));
 }
 
@@ -735,7 +735,7 @@ function vtc_comm_get_problem_messages($days, $limit) {
 
 	$rows = $wpdb->get_results($wpdb->prepare(
 		"SELECT * FROM $table WHERE error IS NOT NULL AND error != '' AND status != 'queued' AND created_at >= %s ORDER BY id DESC LIMIT %d",
-		wp_date('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS),
+		vtc_comm_now_mysql(-$days * DAY_IN_SECONDS),
 		$limit
 	));
 
@@ -756,7 +756,7 @@ function vtc_comm_retry_message($id) {
 	return (bool) $wpdb->query($wpdb->prepare(
 		"UPDATE $table SET status = 'queued', error = NULL, send_after = %s
 		WHERE id = %d AND (status = 'error' OR (status = 'processed' AND error IS NOT NULL AND error != ''))",
-		current_time('mysql'),
+		vtc_comm_now_mysql(),
 		$id
 	));
 }

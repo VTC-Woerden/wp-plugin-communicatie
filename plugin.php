@@ -21,6 +21,7 @@ define('VTC_COMM_CAPABILITY', 'vtc_manage_communication');
 // The time of day (site time zone) when queued messages are sent
 define('VTC_COMM_SEND_TIME', '08:00');
 
+require_once(dirname(__FILE__) . '/clock.php');
 require_once(dirname(__FILE__) . '/database.php');
 require_once(dirname(__FILE__) . '/entities.php');
 require_once(dirname(__FILE__) . '/channels.php');

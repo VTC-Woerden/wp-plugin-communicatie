@@ -167,7 +167,7 @@ function vtc_comm_send_delivery($delivery) {
 		vtc_comm_update_delivery($delivery->id, array(
 			'status' => 'sent',
 			'attempts' => $attempts,
-			'sent_at' => current_time('mysql'),
+			'sent_at' => vtc_comm_now_mysql(),
 			'next_attempt_at' => null,
 			'last_error' => null,
 		));
@@ -187,7 +187,7 @@ function vtc_comm_send_delivery($delivery) {
 		vtc_comm_update_delivery($delivery->id, array(
 			'status' => 'retry',
 			'attempts' => $attempts,
-			'next_attempt_at' => wp_date('Y-m-d H:i:s', time() + vtc_comm_retry_minutes($attempts) * MINUTE_IN_SECONDS),
+			'next_attempt_at' => vtc_comm_now_mysql(vtc_comm_retry_minutes($attempts) * MINUTE_IN_SECONDS),
 			'last_error' => $error,
 		));
 	}
