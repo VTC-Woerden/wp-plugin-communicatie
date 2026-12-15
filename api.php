@@ -258,11 +258,18 @@ function vtc_comm_preview($template_key, $recipient, $data = array()) {
 	$resolved = vtc_comm_resolve_entity($entity['type'], $entity['id']);
 	$user = wp_get_current_user();
 
+	// A team that is not linked to a group has no {{team}} yet. A real message would not be sent,
+	// but the preview is more useful with the name of the team in it.
+	$team = $resolved['team'];
+	if ($team == '' && $entity['type'] == 'team') {
+		$team = $resolved['title'];
+	}
+
 	return vtc_comm_render($template, $data, array(
 		'naam' => $user->display_name,
 		'email' => $user->user_email,
 		'groep' => $resolved['groep'],
-		'team' => $resolved['team'],
+		'team' => $team,
 	));
 }
 
