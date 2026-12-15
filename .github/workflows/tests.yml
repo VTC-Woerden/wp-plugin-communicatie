@@ -1,0 +1,15 @@
+# Runs the end-to-end tests of the vtc-tests repo against this commit of the plugin,
+# with main of the other plugin and of vtc-tests. See https://github.com/VTC-Woerden/vtc-tests
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    uses: VTC-Woerden/vtc-tests/.github/workflows/tests.yml@main
