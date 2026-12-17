@@ -68,10 +68,62 @@ Geeft het id van het bericht terug, of een `WP_Error` als de invoer niet klopt. 
 
 ## Productie: cron instellen
 
-WordPress voert geplande taken (WP-Cron) alleen uit als iemand de site bezoekt. Zet daarom op productie:
+WordPress heeft een eigen planner, **WP-Cron**, maar die loopt niet vanzelf: hij kijkt alleen of er
+taken klaarstaan als iemand een pagina van de site opent. 's Nachts komt er niemand, dus een taak van
+05:45 kan dan wachten tot de eerste bezoeker om half acht, en de e-mails van 08:00 gaan pas rond de
+middag weg. Een cronjob van de hosting lost dat op: die "bezoekt" de site op vaste tijden.
 
-1. In `wp-config.php`: `define('DISABLE_WP_CRON', true);`
-2. Bij TransIP een cronjob die elke 5 minuten deze URL aanroept: `https://<site>/wp-cron.php?doing_wp_cron`
+### Instellen
+
+1. **`wp-config.php`**, boven `/* That's all, stop editing! */`:
+
+   ```php
+   define('DISABLE_WP_CRON', true);
+   ```
+
+   Gewone bezoeken starten dan geen taken meer: bezoekers wachten er niet op, en de taken hangen niet
+   meer af van hoe druk het op de site is.
+
+2. **Bij TransIP** (controlepaneel, onderdeel *Cronjobs*, als het hostingpakket dat heeft) een cronjob
+   die **elke 5 minuten** deze URL aanroept:
+
+   ```
+   https://<site>/wp-cron.php?doing_wp_cron
+   ```
+
+   Elke aanroep laat WordPress alle taken uitvoeren waarvan de tijd voorbij is.
+
+   Met SSH en wp-cli kan het ook zonder de webserver, met een cronjob in de map van de site:
+
+   ```
+   */5 * * * * cd /pad/naar/de/site && wp cron event run --due-now --quiet
+   ```
+
+### Wat er dan draait
+
+| taak | gepland | met een cronjob van 5 minuten |
+|---|---|---|
+| Nevobo update (VTC Taken) | 05:45 | tussen 05:45 en 05:50 |
+| weekbericht en wijzigingsmails in de wachtrij (VTC Taken) | 06:00 | tussen 06:00 en 06:05 |
+| versturen (deze plugin) | elke 5 minuten | bij elke aanroep; de berichten van 08:00 gaan tussen 08:00 en 08:05 weg |
+| opruimen (deze plugin) | elke nacht | berichten en e-mails ouder dan een jaar weg |
+
+De volgorde klopt altijd: eerst Nevobo, dan de wachtrij, ruim voor 08:00 het versturen.
+
+### Waarom dat veilig is
+
+- Het versturen heeft een slot: twee aanroepen tegelijk versturen niets dubbel. De Nevobo update van
+  VTC Taken heeft er ook een.
+- Eén aanroep verstuurt maximaal 20 seconden lang; de rest gaat bij de volgende aanroep. Zo blijft elke
+  aanroep binnen de PHP-tijdslimiet van de hosting.
+- Een mislukte e-mail wordt bij een latere aanroep opnieuw geprobeerd (na 5 en na 15 minuten).
+
+### Controleren
+
+- **Communicatie > Wachtrij**: staat een bericht na 08:10 nog in de wachtrij, dan draait de cronjob niet.
+- **Taken > Nevobo-updates**: elke ochtend hoort er een update van rond 05:45 te staan.
+- Zonder cronjob werkt alles nog wel, maar laat en onvoorspelbaar: bij het eerste paginabezoek na de
+  geplande tijd.
 
 ## Deployen
 
